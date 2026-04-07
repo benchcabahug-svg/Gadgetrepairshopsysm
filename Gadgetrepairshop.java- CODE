@@ -1,0 +1,288 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+class Repair {
+    String name, phone, gadget, brand, status, estimatedTime, paymentType, dateTime;
+    ArrayList<String[]> issues;
+    int totalPrice, amountPaid, remaining;
+
+    public Repair(String name, String phone, String gadget, String brand, ArrayList<String[]> issues,
+                  String status, String estimatedTime, int totalPrice,
+                  String paymentType, int amountPaid, int remaining, String dateTime) {
+        this.name = name;
+        this.phone = phone;
+        this.gadget = gadget;
+        this.brand = brand;
+        this.issues = issues;
+        this.status = status;
+        this.estimatedTime = estimatedTime;
+        this.totalPrice = totalPrice;
+        this.paymentType = paymentType;
+        this.amountPaid = amountPaid;
+        this.remaining = remaining;
+        this.dateTime = dateTime;
+    }
+}
+
+public class Benchproject1 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String correctUser = "admin";
+        String correctPass = "1234";
+
+        // LOGIN LOOP (FIXED)
+        while (true) {
+            System.out.println("=== LOGIN SYSTEM ===");
+
+            System.out.print("Username: ");
+            String user = sc.nextLine();
+
+            System.out.print("Password: ");
+            String pass = sc.nextLine();
+
+            if (user.equals(correctUser) && pass.equals(correctPass)) {
+                System.out.println("Login Successful!\n");
+                break;
+            } else {
+                System.out.println("Invalid username or password.\n");
+            }
+        }
+
+        ArrayList<Repair> repairs = new ArrayList<>();
+
+        String[][] issueList = {
+                {"Damaged LCD", "500"},
+                {"Charging Port Issues", "650"},
+                {"Battery Problems", "800"},
+                {"Speaker Problems", "400"},
+                {"Software Issues", "1000"}
+        };
+
+        while (true) {
+            System.out.println("\n=== Gadget Repair Shop System ===");
+            System.out.println("1. Add Repair");
+            System.out.println("2. Update Status/View Repairs");
+            System.out.println("3. Exit");
+            System.out.print("Enter choice: ");
+            String choice = sc.nextLine();
+
+            if (choice.equals("1")) {
+
+                if (repairs.size() >= 5) {
+                    System.out.println("Maximum of 5 customers reached.");
+                    continue;
+                }
+
+                
+                String name;
+                while (true) {
+                    System.out.print("Customer Name: ");
+                    name = sc.nextLine();
+                    if (name.matches("[a-zA-Z ]+")) break;
+                    else System.out.println("Invalid name. Letters only.");
+                }
+
+                
+                String phone;
+                while (true) {
+                    System.out.print("Phone Number: ");
+                    phone = sc.nextLine();
+                    if (phone.matches("[0-9]+")) break;
+                    else System.out.println("Invalid phone. Numbers only.");
+                }
+
+                
+                String gadget = "";
+                while (true) {
+                    System.out.println("\nSelect Gadget:");
+                    System.out.println("1. Cellphone");
+                    System.out.println("2. Tablet");
+                    System.out.println("3. Laptop");
+                    System.out.print("Enter choice: ");
+
+                    String gChoice = sc.nextLine();
+
+                    if (gChoice.equals("1")) {
+                        gadget = "Cellphone";
+                        break;
+                    } else if (gChoice.equals("2")) {
+                        gadget = "Tablet";
+                        break;
+                    } else if (gChoice.equals("3")) {
+                        gadget = "Laptop";
+                        break;
+                    } else {
+                        System.out.println("Invalid choice. Try again.");
+                    }
+                }
+
+                
+                String brand = "N/A";
+                if (gadget.equals("Cellphone") || gadget.equals("Tablet")) {
+                    while (true) {
+                        System.out.println("Select Brand:");
+                        System.out.println("1. Android");
+                        System.out.println("2. iOS");
+                        System.out.print("Enter choice: ");
+                        String bChoice = sc.nextLine();
+
+                        if (bChoice.equals("1")) {
+                            brand = "Android";
+                            break;
+                        } else if (bChoice.equals("2")) {
+                            brand = "iOS";
+                            System.out.println("Additional ₱1000 charge for iOS.");
+                            break;
+                        } else {
+                            System.out.println("Invalid choice.");
+                        }
+                    }
+                }
+
+                
+                ArrayList<String[]> selectedIssues = new ArrayList<>();
+                int totalPrice = 0;
+
+                while (true) {
+                    System.out.println("\n--- Issue List ---");
+                    for (int i = 0; i < issueList.length; i++) {
+                        System.out.println((i + 1) + ". " + issueList[i][0] + " ₱" + issueList[i][1]);
+                    }
+                    System.out.println("6. Other");
+
+                    System.out.print("Select issue (1-6): ");
+                    int num = Integer.parseInt(sc.nextLine());
+
+                    String issueName;
+                    int issuePrice;
+
+                    if (num >= 1 && num <= 5) {
+                        issueName = issueList[num - 1][0];
+                        issuePrice = Integer.parseInt(issueList[num - 1][1]);
+                    } else if (num == 6) {
+                        System.out.print("Enter issue name: ");
+                        issueName = sc.nextLine();
+                        System.out.print("Enter price: ");
+                        issuePrice = Integer.parseInt(sc.nextLine());
+                    } else {
+                        System.out.println("Invalid choice.");
+                        continue;
+                    }
+
+                    boolean exists = false;
+                    for (String[] i : selectedIssues) {
+                        if (i[0].equalsIgnoreCase(issueName)) exists = true;
+                    }
+
+                    if (exists) {
+                        System.out.println("Already selected.");
+                        continue;
+                    }
+
+                    selectedIssues.add(new String[]{issueName, String.valueOf(issuePrice)});
+                    totalPrice += issuePrice;
+
+                    System.out.print("Add another issue? (yes/no): ");
+                    String again = sc.nextLine();
+
+                    if (again.equalsIgnoreCase("no") || again.equalsIgnoreCase("n")) {
+                        break;
+                    }
+                }
+
+                if (brand.equals("iOS")) totalPrice += 1000;
+
+                System.out.println("Total: ₱" + totalPrice);
+
+                
+                String paymentType = "";
+                while (!(paymentType.equalsIgnoreCase("full") || paymentType.equalsIgnoreCase("downpayment"))) {
+                    System.out.print("Payment (full/downpayment): ");
+                    paymentType = sc.nextLine();
+                }
+
+                int amountPaid = 0, remaining = 0;
+                if (paymentType.equalsIgnoreCase("full")) {
+                    amountPaid = totalPrice;
+                } else {
+                    while (true) {
+                        System.out.print("Enter downpayment: ");
+                        amountPaid = Integer.parseInt(sc.nextLine());
+                        if (amountPaid >= 0 && amountPaid <= totalPrice) {
+                            remaining = totalPrice - amountPaid;
+                            break;
+                        } else {
+                            System.out.println("Invalid amount.");
+                        }
+                    }
+                }
+
+                String estimatedTime = switch (gadget) {
+                    case "Cellphone" -> "2 hours";
+                    case "Laptop" -> "4 hours";
+                    case "Tablet" -> "6 hours";
+                    default -> "8 hours";
+                };
+
+                LocalDateTime now = LocalDateTime.now();
+                DateTimeFormatter format = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+                String dateTime = now.format(format);
+
+                repairs.add(new Repair(name, phone, gadget, brand, selectedIssues,
+                        "Pending", estimatedTime, totalPrice,
+                        paymentType, amountPaid, remaining, dateTime));
+
+                // RECEIPT
+                System.out.println("\n========= RECEIPT =========");
+                System.out.println("Date & Time: " + dateTime);
+                System.out.println("Customer Name: " + name);
+                System.out.println("Phone: " + phone);
+                System.out.println("Gadget: " + gadget);
+                System.out.println("Brand: " + brand);
+
+                System.out.println("\nIssues:");
+                for (String[] i : selectedIssues) {
+                    System.out.println("- " + i[0] + " ₱" + i[1]);
+                }
+
+                System.out.println("\nTotal: ₱" + totalPrice);
+                System.out.println("Payment Type: " + paymentType);
+                System.out.println("Amount Paid: ₱" + amountPaid);
+                System.out.println("Remaining: ₱" + remaining);
+                System.out.println("Status: Pending");
+                System.out.println("===========================\n");
+
+            } else if (choice.equals("2")) {
+                if (repairs.isEmpty()) {
+                    System.out.println("No records.");
+                } else {
+                    for (Repair r : repairs) {
+                        r.status = "In Progress";
+                        System.out.println("\n--- RECORD ---");
+                        System.out.println("Date & Time: " + r.dateTime);
+                        System.out.println("Name: " + r.name);
+                        System.out.println("Phone: " + r.phone);
+                        System.out.println("Gadget: " + r.gadget);
+                        System.out.println("Brand: " + r.brand);
+                        System.out.println("Status: " + r.status);
+                        System.out.println("Estimated Time: " + r.estimatedTime);
+                        System.out.println("Price: ₱" + r.totalPrice);
+                        System.out.println("Paid: ₱" + r.amountPaid);
+                        System.out.println("Remaining: ₱" + r.remaining);
+
+                        System.out.println("Issues:");
+                        for (String[] i : r.issues) {
+                            System.out.println("- " + i[0] + " ₱" + i[1]);
+                        }
+                    }
+                }
+            } else if (choice.equals("3")) {
+                System.out.println("Thank you!");
+                break;
+            }
+        }
+    }
+}
